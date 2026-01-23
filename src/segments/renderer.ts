@@ -57,6 +57,9 @@ export interface TodaySegmentConfig extends SegmentConfig {
 }
 
 export interface VersionSegmentConfig extends SegmentConfig {}
+export interface ProviderSegmentConfig extends SegmentConfig {
+  showUrl?: boolean;
+}
 
 export type AnySegmentConfig =
   | SegmentConfig
@@ -68,7 +71,8 @@ export type AnySegmentConfig =
   | MetricsSegmentConfig
   | BlockSegmentConfig
   | TodaySegmentConfig
-  | VersionSegmentConfig;
+  | VersionSegmentConfig
+  | ProviderSegmentConfig;
 
 import {
   formatCost,
@@ -117,6 +121,7 @@ export interface PowerlineSymbols {
   version: string;
   bar_filled: string;
   bar_empty: string;
+  provider: string;
 }
 
 export interface SegmentData {
@@ -736,6 +741,28 @@ export class SegmentRenderer {
       text: `${this.symbols.version} v${hookData.version}`,
       bgColor: colors.versionBg,
       fgColor: colors.versionFg,
+    };
+  }
+
+  renderProvider(
+    providerInfo: { name: string; url: string | null },
+    colors: PowerlineColors,
+    config?: ProviderSegmentConfig
+  ): SegmentData {
+    const showUrl = config?.showUrl ?? false;
+
+    if (showUrl && providerInfo.url) {
+      return {
+        text: `${this.symbols.provider} ${providerInfo.name} (${providerInfo.url})`,
+        bgColor: colors.sessionBg,
+        fgColor: colors.sessionFg,
+      };
+    }
+
+    return {
+      text: `${this.symbols.provider} ${providerInfo.name}`,
+      bgColor: colors.sessionBg,
+      fgColor: colors.sessionFg,
     };
   }
 }

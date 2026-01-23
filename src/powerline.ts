@@ -29,9 +29,11 @@ import {
   BlockSegmentConfig,
   TodaySegmentConfig,
   VersionSegmentConfig,
+  ProviderSegmentConfig,
 } from "./segments";
 import { BlockProvider, BlockInfo } from "./segments/block";
 import { TodayProvider, TodayInfo } from "./segments/today";
+import { ProviderProvider, ProviderInfo } from "./segments/provider";
 import { SYMBOLS, TEXT_SYMBOLS, RESET_CODE } from "./utils/constants";
 import { getTerminalWidth, visibleLength } from "./utils/terminal";
 
@@ -51,6 +53,7 @@ export class PowerlineRenderer {
   private _gitService?: GitService;
   private _tmuxService?: TmuxService;
   private _metricsProvider?: MetricsProvider;
+  private _providerProvider?: ProviderProvider;
   private _segmentRenderer?: SegmentRenderer;
 
   constructor(private readonly config: PowerlineConfig) {
@@ -113,6 +116,13 @@ export class PowerlineRenderer {
     return this._segmentRenderer;
   }
 
+  private get providerProvider(): ProviderProvider {
+    if (!this._providerProvider) {
+      this._providerProvider = new ProviderProvider();
+    }
+    return this._providerProvider;
+  }
+
   private needsSegmentInfo(segmentType: keyof LineConfig["segments"]): boolean {
     return this.config.display.lines.some(
       (line) => line.segments[segmentType]?.enabled
@@ -140,6 +150,10 @@ export class PowerlineRenderer {
       ? await this.metricsProvider.getMetricsInfo(hookData.session_id, hookData)
       : null;
 
+    const providerInfo = this.needsSegmentInfo("provider")
+      ? this.providerProvider.getProviderInfo()
+      : null;
+
     if (this.config.display.autoWrap) {
       return this.generateAutoWrapStatusline(
         hookData,
@@ -147,7 +161,8 @@ export class PowerlineRenderer {
         blockInfo,
         todayInfo,
         contextInfo,
-        metricsInfo
+        metricsInfo,
+        providerInfo
       );
     }
 
@@ -160,7 +175,8 @@ export class PowerlineRenderer {
           blockInfo,
           todayInfo,
           contextInfo,
-          metricsInfo
+          metricsInfo,
+          providerInfo
         )
       )
     );
@@ -174,7 +190,8 @@ export class PowerlineRenderer {
     blockInfo: BlockInfo | null,
     todayInfo: TodayInfo | null,
     contextInfo: ContextInfo | null,
-    metricsInfo: MetricsInfo | null
+    metricsInfo: MetricsInfo | null,
+    providerInfo: ProviderInfo | null
   ): Promise<string> {
     const colors = this.getThemeColors();
     const currentDir = hookData.workspace?.current_dir || hookData.cwd || "/";
@@ -199,6 +216,7 @@ export class PowerlineRenderer {
           todayInfo,
           contextInfo,
           metricsInfo,
+          providerInfo,
           colors,
           currentDir
         );
@@ -297,7 +315,8 @@ export class PowerlineRenderer {
     blockInfo: BlockInfo | null,
     todayInfo: TodayInfo | null,
     contextInfo: ContextInfo | null,
-    metricsInfo: MetricsInfo | null
+    metricsInfo: MetricsInfo | null,
+    providerInfo: ProviderInfo | null
   ): Promise<string> {
     const colors = this.getThemeColors();
     const currentDir = hookData.workspace?.current_dir || hookData.cwd || "/";
@@ -318,6 +337,7 @@ export class PowerlineRenderer {
         todayInfo,
         contextInfo,
         metricsInfo,
+        providerInfo,
         colors,
         currentDir
       );
@@ -343,6 +363,7 @@ export class PowerlineRenderer {
     todayInfo: TodayInfo | null,
     contextInfo: ContextInfo | null,
     metricsInfo: MetricsInfo | null,
+    providerInfo: ProviderInfo | null,
     colors: PowerlineColors,
     currentDir: string
   ) {
@@ -415,6 +436,14 @@ export class PowerlineRenderer {
       return this.renderVersionSegment(
         segment.config as VersionSegmentConfig,
         hookData,
+        colors
+      );
+    }
+
+    if (segment.type === "provider") {
+      return this.renderProviderSegment(
+        segment.config as ProviderSegmentConfig,
+        providerInfo,
         colors
       );
     }
@@ -515,6 +544,15 @@ export class PowerlineRenderer {
     return this.segmentRenderer.renderVersion(hookData, colors, config);
   }
 
+  private renderProviderSegment(
+    config: ProviderSegmentConfig,
+    providerInfo: ProviderInfo | null,
+    colors: PowerlineColors
+  ) {
+    if (!providerInfo) return null;
+    return this.segmentRenderer.renderProvider(providerInfo, colors, config);
+  }
+
   private initializeSymbols(): PowerlineSymbols {
     const style = this.config.display.style;
     const charset = this.config.display.charset || "unicode";
@@ -552,6 +590,7 @@ export class PowerlineRenderer {
       version: symbolSet.version,
       bar_filled: symbolSet.bar_filled,
       bar_empty: symbolSet.bar_empty,
+      provider: symbolSet.provider,
     };
   }
 
@@ -674,6 +713,8 @@ export class PowerlineRenderer {
         return colors.metricsBg;
       case "version":
         return colors.versionBg;
+      case "provider":
+        return colors.sessionBg;
       default:
         return colors.modeBg;
     }

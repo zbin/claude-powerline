@@ -2,7 +2,7 @@
   "theme": "custom",
   "display": {
     "padding": 1,
-    "style": "capsule",
+    "style": "minimal",
     "charset": "unicode",
     "colorCompatibility": "auto",
     "autoWrap": true,
@@ -10,64 +10,34 @@
       {
         "segments": {
           "directory": {
-            "enabled": true,
-            "style": "fish"
+            "enabled": false,
+            "style": "basename"
           },
           "model": {
             "enabled": true
           },
-          "session": {
+          "git": {
             "enabled": true,
-            "type": "both",
-            "costSource": "calculated"
+            "showSha": true,
+            "showWorkingTree": false,
+            "showOperation": false,
+            "showTag": false,
+            "showTimeSinceCommit": false,
+            "showStashCount": false,
+            "showUpstream": false,
+            "showRepoName": true
           },
-          "today": {
+          "provider": {
             "enabled": true,
-            "type": "both"
-          }
-        }
-      },
-      {
-        "segments": {
-          "block": {
-            "enabled": true,
-            "type": "weighted",
-            "burnType": "tokens"
-          },
-          "version": {
-            "enabled": true
-          },
-          "metrics": {
-            "enabled": true,
-            "showResponseTime": true,
-            "showLastResponseTime": true,
-            "showDuration": true,
-            "showMessageCount": true,
-            "showLinesAdded": true,
-            "showLinesRemoved": true
+            "showUrl": true
           },
           "context": {
             "enabled": true,
             "showPercentageOnly": false,
             "displayStyle": "text"
           },
-          "tmux": {
-            "enabled": false
-          }
-        }
-      },
-      {
-        "segments": {
-          "git": {
-            "enabled": true,
-            "showSha": true,
-            "showWorkingTree": true,
-            "showOperation": true,
-            "showTag": true,
-            "showTimeSinceCommit": true,
-            "showStashCount": true,
-            "showUpstream": true,
-            "showRepoName": true
+          "version": {
+            "enabled": true
           }
         }
       }

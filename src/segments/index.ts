@@ -9,6 +9,9 @@ export {
 } from "./session";
 export { ContextProvider, ContextInfo } from "./context";
 export { MetricsProvider, MetricsInfo } from "./metrics";
+export { BlockProvider, BlockInfo } from "./block";
+export { TodayProvider, TodayInfo } from "./today";
+export { ProviderProvider, ProviderInfo } from "./provider";
 export {
   SegmentRenderer,
   PowerlineSymbols,
@@ -21,4 +24,5 @@ export {
   BlockSegmentConfig,
   TodaySegmentConfig,
   VersionSegmentConfig,
+  ProviderSegmentConfig,
 } from "./renderer";

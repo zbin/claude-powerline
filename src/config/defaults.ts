@@ -42,6 +42,7 @@ export const DEFAULT_CONFIG: PowerlineConfig = {
             showLinesAdded: true,
             showLinesRemoved: true,
           },
+          provider: { enabled: false, showUrl: false },
         },
       },
     ],
